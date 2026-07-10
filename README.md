@@ -339,6 +339,82 @@ New tools get reviewed for their auth scope and tested against a small set of sa
 ### Example: General Q&A
 ![General QA answer](screenshots/General-qa-question.png)
 
+## Hands-On MCP Assignment — Bug Trend Analysis Using Atlassian MCP
+
+*L1 assignment: connect to Atlassian via MCP, retrieve real bug data, analyze trends, and categorize root causes.*
+
+### Setup
+
+Since I didn't have access to ProductSquads' company Jira yet (I'm a week-old intern), I set up a personal Jira Cloud site (`dharya-l1-practice.atlassian.net`) with a `SCRUM` project, and connected it to Claude via the **Atlassian Rovo MCP Server**. All 15 bug tickets below were created and retrieved through real, live MCP tool calls (`createJiraIssue` and `searchJiraIssuesUsingJql`) — not manually typed or faked.
+
+### Evidence
+
+**Jira board showing the created bug tickets**
+![Scrum board with bug tickets](screenshots/mcp_board.png)
+
+**One bug ticket opened, showing full details**
+![Bug ticket detail view](screenshots/mcp_bug_detail.png)
+
+**MCP tool calls in the chat, creating/retrieving tickets**
+![MCP tool calls proof](screenshots/mcp_chat_proof.png)
+
+### Data retrieved
+
+15 bug issues (`SCRUM-6` to `SCRUM-20`) were pulled from Jira using JQL: `project = SCRUM AND issuetype = Bug`, covering severity, module, status, and phase found.
+
+### Analysis
+
+**Severity distribution**
+
+| Severity | Count | % |
+|---|---|---|
+| High | 5 | 33% |
+| Medium | 7 | 47% |
+| Low | 3 | 20% |
+
+**Module distribution**
+
+| Module | Bug count |
+|---|---|
+| Checkout | 4 |
+| Login | 3 |
+| Dashboard | 3 |
+| Signup | 2 |
+| Profile | 2 |
+| Search | 1 |
+
+Checkout is the biggest hotspot — 4 bugs, 3 of them High severity (coupon miscalculation, blank confirmation page, payment gateway timeout).
+
+**Phase found**
+
+| Phase | Count |
+|---|---|
+| QA | 9 (60%) |
+| Staging | 3 (20%) |
+| Production | 3 (20%) |
+
+40% of bugs slipped past QA into Staging/Production, and notably all 3 production bugs are in Checkout — the highest-risk revenue path.
+
+**Root cause breakdown**
+
+| Root Cause Category | Count |
+|---|---|
+| Coding Defects | 4 |
+| Testing Gaps | 3 |
+| Requirement Gaps | 3 |
+| Design/Architecture Issues | 2 |
+| Process/Tooling Issues | 2 |
+| Human Factors | 1 |
+
+### Observations
+- Coding Defects and Testing Gaps together account for nearly half of all missed bugs, pointing to a need for stronger unit/regression coverage before release.
+- All Production-phase bugs trace back to Requirement Gaps or Process/Tooling issues rather than simple coding mistakes — suggesting production bugs are more about missing specs/process than missing tests.
+
+### Recommendations
+1. Add mandatory cross-browser and mobile regression testing before Checkout/Login releases.
+2. Require documented requirement sign-off for stacked/discount logic and post-auth redirect behavior before development starts.
+3. Add the confirmation-page template and payment-timeout flows to the automated regression suite so process/tooling gaps like these can't reach Production again.
+
 
 ## Troubleshooting
 - `Error: ... connection refused` → Ollama isn't running. Run `ollama serve`.
